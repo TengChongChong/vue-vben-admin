@@ -7,6 +7,17 @@ import { ProfilePasswordSetting, z } from '@vben/common-ui';
 
 import { message } from 'antdv-next';
 
+import { changePasswordApi } from '#/api';
+import { useAuthStore } from '#/store';
+
+const authStore = useAuthStore();
+
+const validatePassword = (password: string) => {
+  return /^(?![A-Za-z]+$)(?![\dA-Z]+$)(?![\WA-Z]+$)(?![\da-z]+$)(?![\Wa-z]+$)(?![\W\d]+$)\S{8,18}$/.test(
+    password,
+  );
+};
+
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
@@ -16,6 +27,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       componentProps: {
         placeholder: '请输入旧密码',
       },
+      rules: z.string().min(1, { message: '请输入旧密码' }),
     },
     {
       fieldName: 'newPassword',
@@ -23,8 +35,14 @@ const formSchema = computed((): VbenFormSchema[] => {
       component: 'VbenInputPassword',
       componentProps: {
         passwordStrength: true,
-        placeholder: '请输入新密码',
+        placeholder: '请输入8~18位数字、大/小写字母、特殊符号任意三种组合',
       },
+      rules: z
+        .string()
+        .min(1, { message: '请输入新密码' })
+        .refine((value) => validatePassword(value), {
+          message: '请输入8~18位数字、大/小写字母、特殊符号任意三种组合',
+        }),
     },
     {
       fieldName: 'confirmPassword',
@@ -50,8 +68,17 @@ const formSchema = computed((): VbenFormSchema[] => {
   ];
 });
 
-function handleSubmit() {
-  message.success('密码修改成功');
+async function handleSubmit(values: Record<string, any>) {
+  const success = await changePasswordApi(
+    values.oldPassword,
+    values.newPassword,
+  );
+  if (!success) {
+    message.error('密码修改失败，请稍后重试');
+    return;
+  }
+  message.success('密码修改成功，请重新登录');
+  await authStore.logoutLocal();
 }
 </script>
 <template>

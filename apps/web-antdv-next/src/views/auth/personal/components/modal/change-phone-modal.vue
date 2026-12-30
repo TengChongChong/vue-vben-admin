@@ -48,12 +48,9 @@ const [BaseForm, baseFormApi] = useVbenForm({
           return validateResult.valid;
         },
         handleSendCode: async (captchaVerification) => {
-          const result = await sendBindingPhoneNumberSmsApi(
-            baseFormApi.getValues().phoneNumber,
-            captchaVerification,
-          );
-          // 注：此处仅为演示，实际场景无此提示
-          message.success(`发送成功（此处仅模拟修改流程）：${result}`);
+          const { phoneNumber } = await baseFormApi.getValues();
+          await sendBindingPhoneNumberSmsApi(phoneNumber, captchaVerification);
+          message.success('验证码已发送，请查收');
         },
       },
       fieldName: 'captcha',

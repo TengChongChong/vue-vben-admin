@@ -12,8 +12,7 @@ export function sendBindingPhoneNumberSmsApi(
   phoneNumber: string,
   captchaVerification: string,
 ) {
-  // 注：此处仅为演示，实际场景勿返回验证码
-  return getRequestClient().get<string>(
+  return getRequestClient().get<boolean>(
     '/auth/sys/sms/captcha/binding/phone/number',
     {
       params: { phoneNumber, captchaVerification },

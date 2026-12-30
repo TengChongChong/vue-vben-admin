@@ -134,12 +134,7 @@ export const useAuthStore = defineStore('auth', () => {
     };
   }
 
-  async function logout(redirect: boolean = true) {
-    try {
-      await logoutApi();
-    } catch {
-      // 不做任何处理
-    }
+  async function redirectToLogin(redirect: boolean = true) {
     resetAllStores();
     accessStore.setLoginExpired(false);
 
@@ -159,6 +154,22 @@ export const useAuthStore = defineStore('auth', () => {
           ? { redirect: encodeURIComponent(currentRoute.fullPath) }
           : {},
     });
+  }
+
+  async function logout(redirect: boolean = true) {
+    try {
+      await logoutApi();
+    } catch {
+      // 不做任何处理
+    }
+    await redirectToLogin(redirect);
+  }
+
+  /**
+   * 本地退出：服务端会话已失效时直接清理本地状态并跳转登录
+   */
+  async function logoutLocal(redirect: boolean = true) {
+    await redirectToLogin(redirect);
   }
 
   async function fetchUserInfo() {
@@ -223,6 +234,7 @@ export const useAuthStore = defineStore('auth', () => {
     fetchUserInfo,
     loginLoading,
     logout,
+    logoutLocal,
     switchTenant,
     tenantSwitchLoading,
   };

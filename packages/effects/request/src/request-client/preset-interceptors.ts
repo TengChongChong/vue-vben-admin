@@ -72,10 +72,16 @@ export const authenticateResponseInterceptor = ({
       }
       // 如果正在刷新 token，则将请求加入队列，等待刷新完成
       if (client.isRefreshing) {
-        return new Promise((resolve) => {
-          client.refreshTokenQueue.push((newToken: string) => {
+        return new Promise((resolve, reject) => {
+          client.refreshTokenQueue.push((newToken) => {
+            if (!newToken) {
+              reject(error);
+              return;
+            }
+            // 标记为重试请求，避免重试后仍 401 时再次触发刷新
+            config.__isRetryRequest = true;
             config.headers.Authorization = formatToken(newToken);
-            resolve(client.request(config.url, { ...config }));
+            client.request(config.url, { ...config }).then(resolve, reject);
           });
         });
       }
@@ -89,15 +95,16 @@ export const authenticateResponseInterceptor = ({
         const newToken = await doRefreshToken();
 
         // 处理队列中的请求
-        client.refreshTokenQueue.forEach((callback) => callback(newToken));
-        // 清空队列
+        const queue = client.refreshTokenQueue;
         client.refreshTokenQueue = [];
+        queue.forEach((callback) => callback(newToken));
 
         return client.request(error.config.url, { ...error.config });
       } catch (refreshError) {
-        // 如果刷新 token 失败，处理错误（如强制登出或跳转登录页面）
-        client.refreshTokenQueue.forEach((callback) => callback(''));
+        // 如果刷新 token 失败，拒绝队列中的请求并处理错误（如强制登出或跳转登录页面）
+        const queue = client.refreshTokenQueue;
         client.refreshTokenQueue = [];
+        queue.forEach((callback) => callback(null));
         console.error('Refresh token failed, please login again.');
         await doReAuthenticate();
 

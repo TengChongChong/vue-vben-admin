@@ -34,7 +34,7 @@ export function sendSmsApi(
   username: string,
   mobile: string,
 ) {
-  return getRequestClient().post<string>(`${BASE_URL}/sms`, {
+  return getRequestClient().post<boolean>(`${BASE_URL}/sms`, {
     captchaVerification,
     username,
     mobile,

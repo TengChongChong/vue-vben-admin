@@ -97,6 +97,7 @@ function handleLoginAccount() {
     <AuthenticationLogin
       :form-schema="formSchema"
       :loading="authStore.loginLoading"
+      :show-third-party-login="false"
       @submit="handleLoginClick" />
 
     <BaseSlideVerifyModal @success="handleVerifySuccess" />

@@ -1,29 +1,25 @@
 <script setup lang="ts">
-import { h } from 'vue';
-
 import { z } from '@vben/common-ui';
-import { HashingFactory } from '@vben/utils';
 
-import { Card, Modal } from 'antdv-next';
+import { Card, message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { changePasswordApi } from '#/api';
 import { useAuthStore } from '#/store';
 
+const authStore = useAuthStore();
+
 const onSubmit = async (values: Record<string, any>) => {
-  await changePasswordApi(
-    HashingFactory.createMD5Hashing().hash(values.currentPassword),
-    HashingFactory.createMD5Hashing().hash(values.password),
+  const success = await changePasswordApi(
+    values.currentPassword,
+    values.password,
   );
-  Modal.success({
-    title: '密码修改成功',
-    content: h('div', {}, [h('p', '点击知道了重新登录')]),
-    onOk() {
-      const authStore = useAuthStore();
-      // 重新登录
-      authStore.logout();
-    },
-  });
+  if (!success) {
+    message.error('密码修改失败，请稍后重试');
+    return;
+  }
+  message.success('密码修改成功，请重新登录');
+  await authStore.logoutLocal();
 };
 
 const validatePassword = async (password: string) => {

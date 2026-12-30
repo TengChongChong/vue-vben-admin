@@ -45,11 +45,20 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'InputPassword',
       componentProps: {
         autocomplete: 'new-password',
+        placeholder: '请输入8~18位数字、大/小写字母、特殊符号任意三种组合',
       },
       rules: z
         .string()
         .min(1, { message: '请输入密码' })
-        .max(32, { message: '密码最多输入32个字符' }),
+        .refine(
+          (value) =>
+            /^(?![A-Za-z]+$)(?![\dA-Z]+$)(?![\WA-Z]+$)(?![\da-z]+$)(?![\Wa-z]+$)(?![\W\d]+$)\S{8,18}$/.test(
+              value,
+            ),
+          {
+            message: '请输入8~18位数字、大/小写字母、特殊符号任意三种组合',
+          },
+        ),
     },
     {
       fieldName: 'roleIdList',

@@ -4,9 +4,8 @@ import { useRouter } from 'vue-router';
 
 import { VbenButton, z } from '@vben/common-ui';
 import { $t } from '@vben/locales';
-import { HashingFactory } from '@vben/utils';
 
-import { Input, message, Select, SelectOption, SpaceCompact } from 'antdv-next';
+import { Input, message, Select, SpaceCompact } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { resetMyPasswordApi, sendEmailApi, sendSmsApi } from '#/api';
@@ -18,6 +17,12 @@ defineOptions({
 const loading = ref(false);
 
 const bindAccountType = ref('email');
+
+// antdv-next 的 Select 不再支持通过子元素声明选项，必须使用 options
+const bindAccountTypeOptions = [
+  { label: '手机号', value: 'mobilePhone' },
+  { label: '邮箱', value: 'email' },
+];
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -82,22 +87,15 @@ const [Form, formApi] = useVbenForm({
           return result;
         },
         handleSendCode: async (captchaVerification) => {
-          const formData = formApi.getValues();
+          const formData = await formApi.getValues();
           const api =
             bindAccountType.value === 'email' ? sendEmailApi : sendSmsApi;
           await api(
             captchaVerification,
             formData.username,
             formData.bindAccount,
-          ).then((res) => {
-            if (bindAccountType.value === 'email') {
-              message.success(`验证码已发送至：${formData.bindAccount}`);
-            } else {
-              message.success(
-                `验证码已发送至：${formData.bindAccount}（此处仅模拟找回流程${res}）`,
-              );
-            }
-          });
+          );
+          message.success(`验证码已发送至：${formData.bindAccount}`);
         },
       },
       fieldName: 'captcha',
@@ -110,13 +108,21 @@ const [Form, formApi] = useVbenForm({
       component: 'InputPassword',
       componentProps: {
         size: 'large',
-        placeholder: '请输入密码',
+        placeholder: '请输入8~18位数字、大/小写字母、特殊符号任意三种组合',
         autocomplete: 'new-password',
       },
       rules: z
         .string()
         .min(1, { message: '请输入密码' })
-        .max(32, { message: '密码最多输入32个字符' }),
+        .refine(
+          (value) =>
+            /^(?![A-Za-z]+$)(?![\dA-Z]+$)(?![\WA-Z]+$)(?![\da-z]+$)(?![\Wa-z]+$)(?![\W\d]+$)\S{8,18}$/.test(
+              value,
+            ),
+          {
+            message: '请输入8~18位数字、大/小写字母、特殊符号任意三种组合',
+          },
+        ),
     },
   ],
   showDefaultActions: false,
@@ -131,11 +137,7 @@ async function handleReset() {
     try {
       loading.value = true;
       const { username, password, code } = values;
-      await resetMyPasswordApi(
-        username,
-        code,
-        HashingFactory.createMD5Hashing().hash(password.trim()),
-      );
+      await resetMyPasswordApi(username, code, password);
       message.success('重置成功');
       goToLogin();
     } catch (error) {
@@ -168,11 +170,9 @@ function goToLogin() {
         <SpaceCompact class="w-full">
           <Select
             v-model:value="bindAccountType"
+            :options="bindAccountTypeOptions"
             size="large"
-            style="width: 25%">
-            <SelectOption value="mobilePhone"> 手机号 </SelectOption>
-            <SelectOption value="email">邮箱</SelectOption>
-          </Select>
+            style="width: 25%" />
           <Input
             v-bind="slotProps.componentProps"
             :placeholder="`${bindAccountType === 'email' ? '请输入邮箱' : '请输入手机号'}`"
