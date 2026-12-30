@@ -1,6 +1,7 @@
 import type { FileInfo } from '#/api/file/model/fileInfo-model';
 import type { SysImportExcelTemplateDetailVO } from '#/api/sys/model/sys-import-excel-template-detail-model';
 import type { SysImportExcelTemplateVO } from '#/api/sys/model/sys-import-excel-template-model';
+import type { SysImportProgress } from '#/api/sys/model/sys-import-progress-model';
 
 import { getRequestClient } from '../request-context';
 // base url
@@ -44,14 +45,15 @@ export function checkLastDataApi(templateId: string) {
  * @return [[1,2,3]]
  */
 export function analysisExcelApi(fileInfo: FileInfo) {
-  return getRequestClient().post<Array<Array<string>>>(
+  return getRequestClient().post<Array<Array<null | string>>>(
     `${BASE_URL}/analysis/excel`,
     fileInfo,
   );
 }
 
 /**
- * 验证并解析文件
+ * 提交解析任务
+ * 注: 大文件解析耗时较长，接口立即返回，需轮询 {@link getImportProgressApi} 获取进度
  *
  * @param templateId 模板id
  * @param startRow 起始行
@@ -75,6 +77,17 @@ export function analysisApi(
 }
 
 /**
+ * 查询导入进度
+ *
+ * @param templateId 模板id
+ */
+export function getImportProgressApi(templateId: string) {
+  return getRequestClient().get<null | SysImportProgress>(
+    `${BASE_URL}/progress/${templateId}`,
+  );
+}
+
+/**
  * 查询指定导入汇总信息
  *
  * @param templateId 模板id
@@ -86,12 +99,13 @@ export function selectSummaryApi(templateId: string) {
 }
 
 /**
- * 插入数据
+ * 提交入库任务
+ * 注: 入库由模板配置的回调完成，接口立即返回，需轮询 {@link getImportProgressApi} 获取进度
  *
  * @param templateId 模板id
  */
 export function insertDataApi(templateId: string) {
-  return getRequestClient().post<number>(`${BASE_URL}/data/${templateId}`);
+  return getRequestClient().post<boolean>(`${BASE_URL}/data/${templateId}`);
 }
 
 /**

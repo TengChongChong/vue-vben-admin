@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeGridProps, VxeTableGridColumns } from '#/adapter/vxe-table';
 import type {
   FileInfo,
-  SysConfig,
   SysImportExcelTemplateDetail,
   SysImportExcelTemplateVO,
+  SysImportExcelTemporary,
   SysImportSummary,
 } from '#/api';
 
-import { onMounted, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+
+import { useImportProgress } from '@vben/hooks';
 
 import {
   Button,
   Divider,
+  message,
   Popconfirm,
   Space,
   Tooltip,
@@ -23,6 +26,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   cleanMyImportApi,
   exportVerificationFailDataApi,
+  getImportProgressApi,
   insertDataApi,
   removeSysImportExcelTemporaryApi,
   selectSummaryApi,
@@ -37,6 +41,8 @@ import {
 } from '#/components/icons';
 import { downloadFileById } from '#/util/download';
 
+import ImportProgress from './import-progress.vue';
+
 const props = defineProps<{
   importFile: FileInfo;
   sysImportExcelTemplate: SysImportExcelTemplateVO;
@@ -47,13 +53,70 @@ const emit = defineEmits(['prev', 'next', 'continue', 'update']);
 const downloadBtnLoading = ref<boolean>(false);
 const prevBtnLoading = ref<boolean>(false);
 const nextBtnLoading = ref<boolean>(false);
+// 是否正在展示入库进度
+const showProgress = ref<boolean>(false);
 // 验证结果汇总
 const importSummary = ref<SysImportSummary>();
+
+let nextStepTimer: null | ReturnType<typeof setTimeout> = null;
+
+function clearNextStepTimer() {
+  if (nextStepTimer) {
+    clearTimeout(nextStepTimer);
+    nextStepTimer = null;
+  }
+}
+
+function scheduleNextStep() {
+  clearNextStepTimer();
+  nextStepTimer = setTimeout(() => {
+    nextStepTimer = null;
+    emit('next');
+  }, 600);
+}
+
+const {
+  progress,
+  start: startPolling,
+  stop: stopPolling,
+} = useImportProgress(
+  () => getImportProgressApi(props.sysImportExcelTemplate?.id as string),
+  {
+    onFinish: (result) => {
+      if (result.status === 'success') {
+        const total = Number(result.total) || importSummary.value?.total || 0;
+        const success = Number(result.done);
+        emit('update', {
+          total,
+          success,
+          fail: Number(result.fail ?? Math.max(total - success, 0)),
+        });
+        scheduleNextStep();
+      }
+    },
+  },
+);
 
 onMounted(() => {
   initTable();
   loadSummary();
+  resumeProgress();
 });
+
+/**
+ * 页面刷新或重新进入时，若入库任务仍在处理中则继续展示进度
+ */
+async function resumeProgress() {
+  const templateId = props.sysImportExcelTemplate?.id;
+  if (!templateId) {
+    return;
+  }
+  const result = await getImportProgressApi(templateId);
+  if (result && result.stage === 'import' && result.status === 'running') {
+    showProgress.value = true;
+    startPolling();
+  }
+}
 
 watch(
   () => props.sysImportExcelTemplate,
@@ -63,7 +126,7 @@ watch(
 );
 
 // 默认列
-const DEFAULT_COLUMN = [
+const DEFAULT_COLUMN: NonNullable<VxeTableGridColumns> = [
   {
     title: '验证结果',
     field: 'verificationResults',
@@ -85,7 +148,7 @@ const DEFAULT_COLUMN = [
  * 初始化表格
  */
 function initTable() {
-  const columns = [
+  const columns: NonNullable<VxeTableGridColumns> = [
     { type: 'checkbox', width: 50, fixed: 'left' },
     { title: '序号', type: 'seq', width: 50, fixed: 'left' },
   ];
@@ -117,25 +180,27 @@ function initTable() {
       if (index < 5) {
         formSchemas.push({
           fieldName: `field${index + 1}`,
-          label: item.title,
+          label: item.title ?? '',
           component: getFormComponent(item),
           componentProps: {
-            dictType: item.replaceTableDictType,
+            dictType: item.replaceTableDictType ?? '',
           },
         });
       }
     });
 
-    gridOptions.columns = [...columns, ...DEFAULT_COLUMN];
-
-    // 更新查询条件
-    gridApi.setFormOptions({
-      collapsed: true,
-      schema: formSchemas,
+    // 更新表格列
+    gridApi.setGridOptions({
+      columns: [...columns, ...DEFAULT_COLUMN],
     });
-
-    // 更新表格
-    gridApi.setGridOptions(gridOptions);
+    // 更新查询条件
+    // 注: vben 的 gridApi 没有 setFormOptions，formOptions 属于外层属性，需通过 setState 合并
+    gridApi.setState({
+      formOptions: {
+        collapsed: true,
+        schema: formSchemas,
+      },
+    });
   }
 }
 
@@ -143,7 +208,7 @@ function handleSearch() {
   gridApi.query();
 }
 
-const gridOptions: VxeGridProps<SysConfig> = {
+const gridOptions: VxeGridProps<SysImportExcelTemporary> = {
   id: 'sys-import-preview.vue',
   columns: [],
   pagerConfig: {
@@ -244,31 +309,52 @@ async function handleExportVerificationFailData() {
 }
 
 /**
- * 导入验证通过数据
+ * 提交入库任务
+ * 注: 入库由后端回调分批完成，这里只负责提交与轮询进度
  */
 async function handleStepNext() {
   nextBtnLoading.value = true;
   try {
-    await insertDataApi(props.sysImportExcelTemplate?.id as string).then(
-      (res) => {
-        emit('update', {
-          total: importSummary.value?.total,
-          success: res,
-          fail: (importSummary.value?.total as number) - res,
-        });
-        emit('next');
-      },
+    const submitted = await insertDataApi(
+      props.sysImportExcelTemplate?.id as string,
     );
+    if (!submitted) {
+      message.error('提交入库任务失败，请重试');
+      return;
+    }
+    showProgress.value = true;
+    startPolling();
   } catch (error) {
     console.error(error);
   } finally {
     nextBtnLoading.value = false;
   }
 }
+
+/**
+ * 入库失败后返回预览页
+ */
+function backToPreview() {
+  clearNextStepTimer();
+  stopPolling();
+  showProgress.value = false;
+}
+
+onBeforeUnmount(() => {
+  clearNextStepTimer();
+  stopPolling();
+});
 </script>
 
 <template>
-  <div>
+  <ImportProgress
+    v-if="showProgress"
+    :progress="progress"
+    stage="import"
+    @back="backToPreview"
+    @retry="handleStepNext" />
+
+  <div v-else>
     <div class="h-[692px]">
       <Grid>
         <template #table-title v-if="importSummary">
@@ -310,7 +396,9 @@ async function handleStepNext() {
             <Tooltip color="red">
               <template #title>
                 <template
-                  v-for="(item, index) in row.verificationResults.split(';')"
+                  v-for="(item, index) in (row.verificationResults ?? '').split(
+                    ';',
+                  )"
                   :key="index">
                   <div>{{ item }}</div>
                 </template>

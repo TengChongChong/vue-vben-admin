@@ -35,6 +35,10 @@ export interface SysImportExcelTemplateDetail extends BasicModel {
 }
 
 export interface SysImportExcelTemplateDetailVO {
+  // 数据库字段名
   fieldName: string;
-  index: number;
+  // 固定值，Excel 中没有对应列时使用，仅本次导入生效
+  fixedValue?: null | string;
+  // 导入时 Excel 字段下标，为 null 表示未映射
+  index?: null | number;
 }

@@ -7,6 +7,7 @@ export * from './sys-exception-model';
 export * from './sys-import-excel-template-detail-model';
 export * from './sys-import-excel-template-model';
 export * from './sys-import-excel-temporary-model';
+export * from './sys-import-progress-model';
 export * from './sys-log-model';
 export * from './sys-message-detail-model';
 export * from './sys-message-model';

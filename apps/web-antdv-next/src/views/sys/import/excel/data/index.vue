@@ -10,9 +10,13 @@ import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
-import { Card, Result, Steps } from 'antdv-next';
+import { Card, message, Result, Steps } from 'antdv-next';
 
-import { checkLastDataApi, getImportExcelTemplateApi } from '#/api';
+import {
+  checkLastDataApi,
+  getImportExcelTemplateApi,
+  getImportProgressApi,
+} from '#/api';
 
 import ImportConfig from './components/import-config.vue';
 import ImportPreview from './components/import-preview.vue';
@@ -36,16 +40,26 @@ const importSummary = ref<SysImportSummary>();
 onMounted(async () => {
   // 模板
   sysImportExcelTemplate.value = await getImportExcelTemplateApi(importCode);
-  if (sysImportExcelTemplate.value) {
-    // 检查是否有上次未保存的数据
-    const isHas = await checkLastDataApi(
-      sysImportExcelTemplate.value.id as string,
-    );
-    if (isHas) {
-      current.value = 2;
-    }
-  } else {
+  if (!sysImportExcelTemplate.value) {
     isHav.value = false;
+    return;
+  }
+  const templateId = sysImportExcelTemplate.value.id as string;
+  // 存在未完成的任务时恢复现场：入库阶段可直接回到预览页继续查看进度
+  const progress = await getImportProgressApi(templateId);
+  if (progress?.status === 'running') {
+    if (progress.stage === 'import') {
+      current.value = 2;
+      return;
+    }
+    // 解析阶段的文件对象已随页面刷新丢失，只能提示用户重新上传
+    message.info('上次的数据解析未完成，请重新上传文件后重试');
+    return;
+  }
+  // 检查是否有上次未保存的数据
+  const isHas = await checkLastDataApi(templateId);
+  if (isHas) {
+    current.value = 2;
   }
 });
 
