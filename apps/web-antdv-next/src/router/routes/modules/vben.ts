@@ -5,7 +5,6 @@ import {
   VBEN_DOC_URL,
   VBEN_GITHUB_URL,
   VBEN_LOGO_URL,
-  VBEN_TD_PREVIEW_URL,
 } from '@vben/constants';
 
 import { IFrameView } from '#/layouts';
@@ -51,17 +50,6 @@ const routes: RouteRecordRaw[] = [
           icon: 'svg:antdv-next',
           link: VBEN_ANTDV_NEXT_PREVIEW_URL,
           title: $t('demos.vben.antdv-next'),
-        },
-      },
-      {
-        name: 'VbenTDesign',
-        path: 'tdesign',
-        component: IFrameView,
-        meta: {
-          badgeType: 'dot',
-          icon: 'ph:chat-teardrop-dots',
-          link: VBEN_TD_PREVIEW_URL,
-          title: $t('demos.vben.tdesign'),
         },
       },
     ],

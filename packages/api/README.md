@@ -1,6 +1,6 @@
 # @vben/api
 
-公共 API 层，供多应用（如 web-antd、web-antdv-next 等）复用接口定义与类型。
+公共 API 层，供多个应用（如 web-antdv-next、playground 等）复用接口定义与类型。
 
 ## 使用方式
 
@@ -16,7 +16,7 @@
 3. **在业务中引用**：
    ```ts
    import { selectSysUserApi } from '@vben/api';
-   // 或在 web-antd 中继续使用 #/api/xxx（通过 re-export）
+   // 或在应用中继续使用 #/api/xxx（通过 re-export）
    ```
 
 ## 说明

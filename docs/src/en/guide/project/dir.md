@@ -6,10 +6,7 @@ The repository uses Monorepo management, and the project structure is as follows
 .
 ├── README.md # Project documentation
 ├── apps # Project applications directory
-│   ├── backend-mock # Backend mock service application
-│   ├── web-antd # Frontend application based on Ant Design Vue
-│   ├── web-antdv-next # Frontend application based on Ant Design Vue Next
-│   └── web-tdesign # Frontend application based on TDesign
+│   └── web-antdv-next # Frontend application based on Ant Design Vue Next
 ├── cspell.json # CSpell configuration file
 ├── docs # Project documentation directory
 ├── eslint.config.mjs # ESLint configuration file

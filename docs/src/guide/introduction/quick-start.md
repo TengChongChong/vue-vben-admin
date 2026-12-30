@@ -88,21 +88,20 @@ pnpm dev
 ```bash
 │
 ◆  Select the app you need to run [dev]:
-│  ● @vben/web-antd
-│  ○ @vben/web-antdv-next
+│  ● @vben/web-antdv-next
 │  ○ @vben/docs
-│  ● @vben/playground
+│  ○ @vben/playground
 └
 ```
 
-现在，你可以在浏览器访问 `http://localhost:5555` 查看项目。
+现在，你可以在浏览器访问 `http://localhost:5999` 查看项目。
 
 #### 运行指定项目
 
 如果你不想选择项目，可以直接运行以下命令运行你需要的应用：
 
 ```bash
-pnpm run dev:antd
+pnpm run dev:antdv-next
 pnpm run dev:docs
 pnpm run dev:play
 ```

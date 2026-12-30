@@ -101,7 +101,6 @@ catalog:
   '@vueuse/core': ^15.0.0
   '@vueuse/integrations': ^15.0.0
   '@vueuse/motion': ^3.0.3
-  ant-design-vue: ^4.2.6
   antdv-next: ^1.4.5
   archiver: ^8.0.0
   axios: ^1.18.1
@@ -120,6 +119,7 @@ catalog:
   czg: ^1.14.0
   dayjs: ^1.11.21
   defu: ^6.1.7
+  dompurify: ^3.3.0
   dotenv: ^17.4.2
   echarts: ^6.1.0
   es-toolkit: ^1.51.0
@@ -141,6 +141,7 @@ catalog:
   happy-dom: ^20.14.5
   html-minifier-terser: ^7.2.0
   is-ci: ^4.1.0
+  jsdom: ^31.3.0
   json-bigint: ^1.0.0
   jsonwebtoken: ^9.0.3
   knip: ^6.29.0
@@ -181,7 +182,6 @@ catalog:
   stylelint-scss: ^7.2.0
   tailwind-merge: ^3.6.0
   tailwindcss: ^4.3.3
-  tdesign-vue-next: ^1.20.3
   theme-colors: ^0.1.0
   tippy.js: ^6.3.7
   tsdown: ^0.22.14

@@ -8,17 +8,11 @@ outline: deep
 
 ## 应用精简
 
-首先，确认你需要的 `UI` 组件库版本，然后删除对应的应用，比如你选择使用 `Ant Design Vue`，那么你可以删除其他应用， 只需要删除下面文件夹即可：
-
-```bash
-apps/web-antdv-next
-apps/web-tdesign
-
-```
+当前仓库已经只保留 `apps/web-antdv-next`（基于 Ant Design Vue Next 的前端应用）。如果你需要其他 `UI` 组件库版本，可以删除 `apps/web-antdv-next` 后自行新建应用。
 
 ::: tip
 
-如果项目没有内置你需要的 `UI` 组件库应用，你可以直接全部删除其他应用。然后自行新建应用即可。
+如果项目没有内置你需要的 `UI` 组件库应用，你可以直接删除 `apps/web-antdv-next`。然后自行新建应用即可。
 
 :::
 
@@ -29,15 +23,6 @@ apps/web-tdesign
 ## 文档精简
 
 如果你不需要文档，你可以直接删除`docs`文件夹。
-
-## Mock 服务精简
-
-如果你不需要`Mock`服务，你可以直接删除`apps/backend-mock`文件夹。同时在你的应用下`.env.development`文件中删除`VITE_NITRO_MOCK`变量。
-
-```bash
-# 是否开启 Nitro Mock服务，true 为开启，false 为关闭
-VITE_NITRO_MOCK=false
-```
 
 ## 安装依赖
 
@@ -56,14 +41,12 @@ pnpm install
 ```json
 {
   "scripts": {
-    "build:antd": "pnpm run build --filter=@vben/web-antd",
+    "build:web-antdv-next": "pnpm run build --filter=@vben/web-antdv-next",
     "build:docs": "pnpm run build --filter=@vben/docs",
-    "build:tdesign": "pnpm run build --filter=@vben/web-tdesign",
     "build:play": "pnpm run build --filter=@vben/playground",
-    "dev:antd": "pnpm -F @vben/web-antd run dev",
+    "dev:antdv-next": "pnpm -F @vben/web-antdv-next run dev",
     "dev:docs": "pnpm -F @vben/docs run dev",
-    "dev:play": "pnpm -F @vben/playground run dev",
-    "dev:tdesign": "pnpm -F @vben/web-tdesign run dev"
+    "dev:play": "pnpm -F @vben/playground run dev"
   }
 }
 ```

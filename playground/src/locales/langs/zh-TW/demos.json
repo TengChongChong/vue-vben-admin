@@ -122,8 +122,6 @@
     "title": "專案",
     "about": "關於",
     "document": "文件",
-    "antdv": "Ant Design Vue 版本",
-    "antdv-next": "Antdv Next 版本",
-    "tdesign": "TDesign Vue 版本"
+    "antdv-next": "Antdv Next 版本"
   }
 }

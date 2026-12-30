@@ -1,18 +1,12 @@
 import type { RouteRecordRaw } from 'vue-router';
 
 import {
-  VBEN_ANT_PREVIEW_URL,
   VBEN_ANTDV_NEXT_PREVIEW_URL,
   VBEN_DOC_URL,
   VBEN_GITHUB_URL,
   VBEN_LOGO_URL,
-  VBEN_TD_PREVIEW_URL,
 } from '@vben/constants';
-import {
-  SvgAntdvLogoIcon,
-  SvgAntdvNextLogoIcon,
-  SvgTDesignIcon,
-} from '@vben/icons';
+import { SvgAntdvNextLogoIcon } from '@vben/icons';
 
 import { IFrameView } from '#/layouts';
 import { $t } from '#/locales';
@@ -49,17 +43,6 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        name: 'VbenAntdv',
-        path: 'antdv',
-        component: IFrameView,
-        meta: {
-          badgeType: 'dot',
-          icon: SvgAntdvLogoIcon,
-          link: VBEN_ANT_PREVIEW_URL,
-          title: $t('demos.vben.antdv'),
-        },
-      },
-      {
         name: 'VbenAntdVNext',
         path: 'antdv-next',
         component: IFrameView,
@@ -68,17 +51,6 @@ const routes: RouteRecordRaw[] = [
           icon: SvgAntdvNextLogoIcon,
           link: VBEN_ANTDV_NEXT_PREVIEW_URL,
           title: $t('demos.vben.antdv-next'),
-        },
-      },
-      {
-        name: 'VbenTDesign',
-        path: 'tdesign',
-        component: IFrameView,
-        meta: {
-          badgeType: 'dot',
-          icon: SvgTDesignIcon,
-          link: VBEN_TD_PREVIEW_URL,
-          title: $t('demos.vben.tdesign'),
         },
       },
     ],

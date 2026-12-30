@@ -1,10 +1,9 @@
-# Server Interaction and Data Mocking
+# Server Interaction
 
 ::: tip Note
 
-This document explains how to use Mock data and interact with the server in a development environment, involving technologies such as:
+This document explains how to interact with the server in a development environment, involving technologies such as:
 
-- [Nitro](https://nitro.build/) A lightweight backend server that can be deployed anywhere, used as a Mock server in the project.
 - [axios](https://axios-http.com/docs/intro) Used to send HTTP requests to interact with the server.
 
 :::
@@ -34,7 +33,7 @@ VITE_GLOB_API_URL=/api
 In the development environment, if you need to handle CORS, configure the API endpoint in the `vite.config.mts` file under the corresponding application directory:
 
 ```ts{8-16}
-// apps/web-antd/vite.config.mts
+// apps/web-antdv-next/vite.config.ts
 import { defineConfig } from '@vben/vite-config';
 
 export default defineConfig(async () => {
@@ -45,8 +44,8 @@ export default defineConfig(async () => {
           '/api': {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/api/, ''),
-            // mock proxy
-            target: 'http://localhost:5320/api',
+            // proxy target
+            target: 'http://127.0.0.1:8001/api',
             ws: true,
           },
         },
@@ -70,7 +69,7 @@ axios
   });
 ```
 
-At this point, the request will be proxied to `http://localhost:5320/api/auth/login`.
+At this point, the request will be proxied to `http://127.0.0.1:8001/api/auth/login`.
 
 ::: warning Note
 
@@ -106,11 +105,11 @@ Variables starting with `VITE_GLOB_*` in the `.env` file are injected into the `
 
 ### Cross-Origin Resource Sharing (CORS) Handling
 
-In the production environment, if CORS issues arise, you can use `nginx` to proxy the API address or enable `cors` on the backend to handle it (refer to the mock service for examples).
+In the production environment, if CORS issues arise, you can use `nginx` to proxy the API address or enable `cors` on the backend to handle it.
 
 ## API Request Configuration
 
-The project comes with a default basic request configuration based on `axios`, provided by the `@vben/request` package. The project does not overly complicate things but simply wraps some common configurations. If there are other requirements, you can add or adjust the configurations as needed. Depending on the app, different component libraries and `store` might be used, so under the `src/api/request.ts` folder in the application directory, there are corresponding request configuration files. For example, in the `web-antd` project, there's a `src/api/request.ts` file where you can configure according to your needs.
+The project comes with a default basic request configuration based on `axios`, provided by the `@vben/request` package. The project does not overly complicate things but simply wraps some common configurations. If there are other requirements, you can add or adjust the configurations as needed. Depending on the app, different component libraries and `store` might be used, so under the `src/api/request.ts` folder in the application directory, there are corresponding request configuration files. For example, in the `web-antdv-next` project, there's a `src/api/request.ts` file where you can configure according to your needs.
 
 ### Request Examples
 
@@ -328,31 +327,4 @@ async function doRefreshToken() {
   accessStore.setAccessToken(newToken);
   return newToken;
 }
-```
-
-## Data Mocking
-
-::: tip Production Environment Mock
-
-The new version no longer supports mock in the production environment. Please use real interfaces.
-
-:::
-
-Mock data is an indispensable part of frontend development, serving as a key link in separating frontend and backend development. By agreeing on interfaces with the server side in advance and simulating request data and even logic, frontend development can proceed independently, without being blocked by the backend development process.
-
-The project uses [Nitro](https://nitro.build/) for local mock data processing. The principle is to start an additional backend service locally, which is a real backend service that can handle requests and return data.
-
-### Using Nitro
-
-The mock service code is located in the `apps/backend-mock` directory. It does not need to be started manually and is already integrated into the project. You only need to run `pnpm dev` in the project root directory. After running successfully, the console will print `http://localhost:5320/api`, and you can access this address to view the mock service.
-
-[Nitro](https://nitro.build/) syntax is simple, and you can configure and develop according to your needs. For specific configurations, you can refer to the [Nitro documentation](https://nitro.build/docs/).
-
-## Disabling Mock Service
-
-Since mock is essentially a real backend service, if you do not need the mock service, you can configure `VITE_NITRO_MOCK=false` in the `.env.development` file in the project root directory to disable the mock service.
-
-```bash
-# .env.development
-VITE_NITRO_MOCK=false
 ```

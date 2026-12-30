@@ -1,10 +1,9 @@
-# 服务端交互与数据Mock
+# 服务端交互
 
 ::: tip 说明
 
-本文档介绍如何在开发环境下使用 Mock 数据和与服务端进行交互，涉及到的技术有：
+本文档介绍如何在开发环境下与服务端进行交互，涉及到的技术有：
 
-- [Nitro](https://nitro.build/) 轻量级后端服务器，可部署在任何地方，项目用作于 Mock 服务器。
 - [axios](https://axios-http.com/docs/intro) 用于发送 HTTP 请求与服务端进行交互。
 
 :::
@@ -34,7 +33,7 @@ VITE_GLOB_API_URL=/api
 开发环境时候，如果需要处理跨域，接口地址在对应的应用目录下的 `vite.config.mts` 文件中配置：
 
 ```ts{8-16}
-// apps/web-antd/vite.config.mts
+// apps/web-antdv-next/vite.config.ts
 import { defineConfig } from '@vben/vite-config';
 
 export default defineConfig(async () => {
@@ -45,8 +44,8 @@ export default defineConfig(async () => {
           '/api': {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/api/, ''),
-            // mock代理目标地址
-            target: 'http://localhost:5320/api',
+            // 代理目标地址
+            target: 'http://127.0.0.1:8001/api',
             ws: true,
           },
         },
@@ -70,7 +69,7 @@ axios
   });
 ```
 
-此时，请求会被代理到 `http://localhost:5320/api/auth/login`。
+此时，请求会被代理到 `http://127.0.0.1:8001/api/auth/login`。
 
 ::: warning 注意
 
@@ -106,11 +105,11 @@ VITE_GLOB_API_URL=https://mock-napi.vben.pro/api
 
 ### 跨域处理
 
-生产环境如果出现跨域问题，可以使用 `nginx` 代理接口地址 或者后台开启 `cors` 进行处理即可（可参考mock服务）。
+生产环境如果出现跨域问题，可以使用 `nginx` 代理接口地址 或者后台开启 `cors` 进行处理即可。
 
 ## 接口请求配置
 
-项目中默认自带了基于 `axios` 封装的基础的请求配置，核心由 `@vben/request` 包提供。项目没有过多的封装，只是简单的封装了一些常用的配置，如有其他需求，可以自行增加或者调整配置。针对不同的app，可能是用到了不同的组件库以及`store`,所以在应用目录下的`src/api/request.ts`文件夹下，有对应的请求配置文件,如`web-antd`项目下的`src/api/request.ts`文件,可以根据自己的需求进行配置。
+项目中默认自带了基于 `axios` 封装的基础的请求配置，核心由 `@vben/request` 包提供。项目没有过多的封装，只是简单的封装了一些常用的配置，如有其他需求，可以自行增加或者调整配置。针对不同的app，可能是用到了不同的组件库以及`store`,所以在应用目录下的`src/api/request.ts`文件夹下，有对应的请求配置文件,如`web-antdv-next`项目下的`src/api/request.ts`文件,可以根据自己的需求进行配置。
 
 ### 扩展的配置
 
@@ -359,31 +358,4 @@ async function doRefreshToken() {
   accessStore.setAccessToken(newToken);
   return newToken;
 }
-```
-
-## 数据 Mock
-
-::: tip 生产环境 Mock
-
-新版本不再支持生产环境 mock，请使用真实接口。
-
-:::
-
-Mock 数据是前端开发过程中必不可少的一环，是分离前后端开发的关键链路。通过预先跟服务器端约定好的接口，模拟请求数据甚至逻辑，能够让前端开发独立自主，不会被服务端的开发进程所阻塞。
-
-项目使用 [Nitro](https://nitro.build/) 来进行本地 mock 数据处理。其原理是本地额外启动一个后端服务，是一个真实的后端服务，可以处理请求，返回数据。
-
-### Nitro 使用
-
-Mock 服务代码位于`apps/backend-mock`目录下，无需手动启动，已经集成在项目中，只需要在项目根目录下运行`pnpm dev`即可，运行成功之后，控制台会打印 `http://localhost:5320/api`, 访问该地址即可查看 mock 服务。
-
-[Nitro](https://nitro.build/) 语法简单，可以根据自己的需求进行配置及开发，具体配置可以查看 [Nitro 文档](https://nitro.build/docs/)。
-
-## 关闭 Mock 服务
-
-mock的本质是一个真实的后端服务，如果不需要 mock 服务，可以在项目根目录下的 `.env.development` 文件中配置 `VITE_NITRO_MOCK=false` 即可关闭 mock 服务。
-
-```bash
-# .env.development
-VITE_NITRO_MOCK=false
 ```
