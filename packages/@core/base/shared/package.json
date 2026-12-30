@@ -92,6 +92,7 @@
     "dayjs": "catalog:",
     "crypto-js": "catalog:",
     "defu": "catalog:",
+    "dompurify": "catalog:",
     "es-toolkit": "catalog:",
     "lodash.clonedeep": "catalog:",
     "nprogress": "catalog:",

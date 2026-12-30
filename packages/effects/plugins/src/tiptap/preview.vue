@@ -3,6 +3,8 @@ import type { TipTapPreviewProps } from './types';
 
 import { computed } from 'vue';
 
+import { sanitizeHtml } from '@vben/utils';
+
 import { cn } from '@vben-core/shared/utils';
 
 import './style.css';
@@ -22,6 +24,7 @@ const previewClass = computed(() =>
     props.class,
   ),
 );
+const sanitizedContent = computed(() => sanitizeHtml(props.content));
 </script>
 
 <template>
@@ -29,6 +32,5 @@ const previewClass = computed(() =>
   <div
     :class="previewClass"
     :style="{ minHeight: contentMinHeight }"
-    v-html="content"
-  ></div>
+    v-html="sanitizedContent"></div>
 </template>

@@ -9,6 +9,7 @@ export * from './letter';
 export * from './merge';
 export * from './nprogress';
 export * from './resources';
+export * from './sanitize';
 export * from './stack';
 export * from './state-handler';
 export * from './to';

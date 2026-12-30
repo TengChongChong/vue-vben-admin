@@ -68,7 +68,7 @@ import { useSortable } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 import { VbenTiptap } from '@vben/plugins/tiptap';
-import { isEmpty } from '@vben/utils';
+import { isEmpty, openWindow } from '@vben/utils';
 
 import { message, Modal, notification } from 'antdv-next';
 
@@ -278,9 +278,9 @@ async function previewImage(
   if (!isImageFile(file)) {
     const url = file.url || file.preview;
     if (url) {
-      window.open(url, '_blank');
+      openWindow(url);
     } else if (file.preview) {
-      window.open(file.preview, '_blank');
+      openWindow(file.preview);
     } else {
       message.error($t('ui.formRules.previewWarning'));
     }

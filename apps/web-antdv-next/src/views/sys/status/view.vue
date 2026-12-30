@@ -112,7 +112,10 @@ async function loadData() {
         </DescriptionsItem>
 
         <DescriptionsItem label="Java Implementation">
-          <a :href="javaInfo?.vendorURL" target="_blank">
+          <a
+            :href="javaInfo?.vendorURL"
+            rel="noopener noreferrer"
+            target="_blank">
             {{ javaInfo?.vendor }} {{ javaInfo?.version }}
           </a>
         </DescriptionsItem>
