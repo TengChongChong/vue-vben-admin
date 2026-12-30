@@ -4,7 +4,7 @@ import type { TimeoutHandle } from '@vben/types';
 
 import type { SysMessage } from '#/api';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AuthenticationLoginExpiredModal, useVbenModal } from '@vben/common-ui';
@@ -55,6 +55,8 @@ const { isDark } = usePreferences();
 let timeStamp: null | number = null;
 // 消息检查定时任务
 let messageCheckTimeout: null | TimeoutHandle = null;
+// 组件是否已卸载，避免异步回调后继续调度轮询
+let isUnmounted = false;
 
 const [BaseMessageInfoModal, baseMessageInfoModalApi] = useVbenModal({
   connectedComponent: MessageInfoModal,
@@ -137,14 +139,29 @@ function refreshMessage() {
   loadNotification();
 }
 
-function refreshData() {
-  if (timeStamp) {
-    messageCheckTimeout = setTimeout(() => {
-      if (checkAuth()) {
-        refreshMessage();
-      }
-    }, timeStamp);
+function stopMessageCheck() {
+  if (messageCheckTimeout) {
+    clearTimeout(messageCheckTimeout);
+    messageCheckTimeout = null;
   }
+}
+
+function refreshData() {
+  stopMessageCheck();
+  if (isUnmounted || !timeStamp) {
+    return;
+  }
+  messageCheckTimeout = setTimeout(() => {
+    messageCheckTimeout = null;
+    if (isUnmounted) {
+      return;
+    }
+    if (checkAuth()) {
+      refreshMessage();
+      // 本轮检查结束后继续调度下一轮
+      refreshData();
+    }
+  }, timeStamp);
 }
 
 /**
@@ -153,12 +170,9 @@ function refreshData() {
 function checkAuth() {
   if (accessStore.accessToken) {
     return true;
-  } else {
-    if (messageCheckTimeout) {
-      clearTimeout(messageCheckTimeout);
-    }
-    return false;
   }
+  stopMessageCheck();
+  return false;
 }
 
 /**
@@ -192,7 +206,10 @@ const handleClick = (item: NotificationItem) => {
   // 如果通知项有链接，点击时跳转
   if (item.link) {
     navigateTo(item.link, item.query, item.state);
+    return;
   }
+  // 没有链接时，点击整行直接查看消息详情
+  handleReadNotification(item);
 };
 
 function navigateTo(
@@ -202,7 +219,7 @@ function navigateTo(
 ) {
   if (link.startsWith('http://') || link.startsWith('https://')) {
     // 外部链接，在新标签页打开
-    window.open(link, '_blank');
+    openWindow(link);
   } else {
     // 内部路由链接，支持 query 参数和 state
     router.push({
@@ -279,16 +296,23 @@ onMounted(async () => {
     try {
       // 获取后台配置的 新消息检查间隔时长
       await getSysConfigByKeyApi('messageCheckInterval').then((res) => {
-        timeStamp = Number(res.value) * 1000;
+        const interval = Number(res.value) * 1000;
+        timeStamp =
+          Number.isFinite(interval) && interval > 0 ? interval : 1000 * 60 * 5;
       });
     } catch {
       timeStamp = 1000 * 60 * 5;
     } finally {
-      if (messageCheckTimeout === null) {
+      if (!isUnmounted && messageCheckTimeout === null) {
         refreshData();
       }
     }
   }
+});
+
+onBeforeUnmount(() => {
+  isUnmounted = true;
+  stopMessageCheck();
 });
 </script>
 

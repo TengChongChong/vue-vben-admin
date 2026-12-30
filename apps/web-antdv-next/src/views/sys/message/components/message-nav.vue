@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, unref, watch } from 'vue';
+import { onMounted } from 'vue';
 
 import { Badge, Menu, MenuItem } from 'antdv-next';
 
@@ -11,27 +11,23 @@ import {
 } from '#/components/icons';
 import { useMessageUnreadCount } from '#/views/sys/message/composables/use-message-unread-count';
 
-const prop = defineProps({
-  selectedKeys: {
-    type: String,
-    default: () => {
-      return 'receive';
-    },
+const props = withDefaults(
+  defineProps<{
+    selectedKeys?: string;
+  }>(),
+  {
+    selectedKeys: 'receive',
   },
-});
+);
 
-const emit = defineEmits(['update:selectedKeys']);
-const selectedKeys = ref([prop.selectedKeys]);
+const emit = defineEmits<{
+  'update:selectedKeys': [key: string];
+}>();
 
 const { refreshUnreadCount, unreadCount } = useMessageUnreadCount();
 
-watch(
-  () => prop.selectedKeys,
-  () => (selectedKeys.value = [prop.selectedKeys]),
-);
-
-function handleSelect() {
-  emit('update:selectedKeys', unref(selectedKeys)[0]);
+function handleSelect(info: { key: number | string }) {
+  emit('update:selectedKeys', String(info.key));
 }
 
 onMounted(() => {
@@ -46,7 +42,7 @@ defineExpose({
 <template>
   <div class="personal-nav-wrapper">
     <Menu
-      v-model:selected-keys="selectedKeys"
+      :selected-keys="[props.selectedKeys]"
       class="personal-nav"
       mode="inline"
       @select="handleSelect">

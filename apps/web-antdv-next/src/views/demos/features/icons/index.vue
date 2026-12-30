@@ -43,6 +43,7 @@ const phosphorRegularExclude = [
         <a
           class="text-primary"
           href="https://icon-sets.iconify.design/"
+          rel="noopener noreferrer"
           target="_blank">
           Iconify
         </a>
@@ -50,6 +51,7 @@ const phosphorRegularExclude = [
         <a
           class="text-primary"
           href="https://icon-sets.iconify.design/ph/?prefix=ph&icon=house"
+          rel="noopener noreferrer"
           target="_blank">
           Phosphor Regular
         </a>

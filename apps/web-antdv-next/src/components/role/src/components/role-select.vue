@@ -2,12 +2,12 @@
 import type { SysRole } from '#/api';
 import type { RoleSelectProps } from '#/components/role/src/props';
 
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import { useUserStore } from '@vben/stores';
 import { cn } from '@vben/utils';
 
-import { Select, SelectOption } from 'antdv-next';
+import { Select } from 'antdv-next';
 
 import { selectAllSysRoleApi, selectRoleByDeptApi } from '#/api';
 import {
@@ -29,6 +29,14 @@ const userStore = useUserStore();
 const currentValue = ref<Array<string> | string | undefined>();
 
 const roleList = ref<SysRole[]>([]);
+
+// antdv-next 的 Select 不再支持通过子元素声明选项，必须使用 options
+const roleOptions = computed(() =>
+  roleList.value.map((item) => ({
+    label: item.name,
+    value: item.id,
+  })),
+);
 
 onMounted(() => {
   convertValue();
@@ -82,15 +90,12 @@ function handleChange(value) {
   <Select
     v-model:value="currentValue"
     :class="cn(props.class, 'w-full')"
+    :mode="props.mode"
+    :options="roleOptions"
     option-filter-prop="label"
     show-search
     v-bind="$attrs"
-    :mode="props.mode"
-    @change="handleChange">
-    <SelectOption v-for="item in roleList" :key="item.id" :value="item.id">
-      {{ item.name }}
-    </SelectOption>
-  </Select>
+    @change="handleChange" />
 </template>
 
 <style scoped></style>

@@ -1,14 +1,16 @@
 <script lang="ts" setup>
+import type { MenuItemType } from 'antdv-next';
+
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { SysConfig } from '#/api';
+import type { SysUserVO } from '#/api';
 
-import { watch } from 'vue';
+import { h, watch } from 'vue';
 
-import { AccessControl } from '@vben/access';
+import { useAccess } from '@vben/access';
 import { useVbenDrawer, VbenAvatar } from '@vben/common-ui';
 
-import { Button, Divider, Modal, Popconfirm, Space } from 'antdv-next';
+import { Button, Divider, Dropdown, Modal, Space } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -19,7 +21,12 @@ import {
   selectSysUserApi,
 } from '#/api';
 import { ButtonAdd, ButtonEdit, ButtonRemove } from '#/components/button';
-import { LucideRotateCcw } from '#/components/icons';
+import {
+  LucideChevronDown,
+  LucideRotateCcw,
+  LucideShieldCheck,
+  LucideUsers,
+} from '#/components/icons';
 import { buildTenantGridId } from '#/utils/tenant-grid-id';
 import CmsUserAuthDrawer from '#/views/cms/auth/user-auth-drawer.vue';
 import UserTenantsDrawer from '#/views/sys/tenant/user-tenants-drawer.vue';
@@ -63,7 +70,7 @@ const formOptions: VbenFormProps = {
   ],
 };
 
-const gridOptions: VxeGridProps<SysConfig> = {
+const gridOptions: VxeGridProps<SysUserVO> = {
   id: buildTenantGridId('sys-user'),
   columns: initColumns(),
   proxyConfig: {
@@ -120,14 +127,67 @@ function handleEdit(id: string) {
   });
 }
 
-const handleResetPassword = (id: string) => {
+const { hasAccessByCodes } = useAccess();
+
+function handleResetPassword(id: string) {
   resetUserPasswordApi(id).then((password) => {
     Modal.success({
       title: '重置成功',
       content: `密码已重置为 ${password}，请告知用户使用新密码登录`,
     });
   });
-};
+}
+
+function confirmResetPassword(id: string) {
+  Modal.confirm({
+    cancelText: '否',
+    okText: '是',
+    title: '确定要重置为默认密码吗？',
+    onOk: () => handleResetPassword(id),
+  });
+}
+
+/**
+ * 构建「更多」菜单项，按当前用户权限过滤
+ */
+function getMoreMenuItems(): MenuItemType[] {
+  const items: MenuItemType[] = [];
+  if (hasAccessByCodes(['cms:site:user:save', 'cms:column:user:save'])) {
+    items.push({
+      key: 'cms-auth',
+      label: 'CMS 权限',
+      icon: h(LucideShieldCheck),
+    });
+  }
+  if (hasAccessByCodes(['sys:tenant:user:save'])) {
+    items.push({ key: 'tenant', label: '租户', icon: h(LucideUsers) });
+  }
+  if (hasAccessByCodes(['sys:user:save'])) {
+    items.push({
+      key: 'reset-password',
+      label: '重置密码',
+      icon: h(LucideRotateCcw),
+    });
+  }
+  return items;
+}
+
+function handleMoreMenuClick(key: string, row: SysUserVO) {
+  switch (key) {
+    case 'cms-auth': {
+      handleOpenCmsAuth(row.id);
+      break;
+    }
+    case 'tenant': {
+      handleOpenTenants(row.id);
+      break;
+    }
+    case 'reset-password': {
+      confirmResetPassword(row.id);
+      break;
+    }
+  }
+}
 </script>
 
 <template>
@@ -146,34 +206,12 @@ const handleResetPassword = (id: string) => {
       </Space>
     </template>
     <template #avatar="{ row }">
-      <VbenAvatar :alt="row.nickname" :size="32" :src="row.avatarUrl" />
+      <VbenAvatar
+        :alt="row.nickname ?? ''"
+        :size="32"
+        :src="row.avatarUrl ?? ''" />
     </template>
     <template #action="{ row }">
-      <AccessControl :codes="['cms:site:user:save', 'cms:column:user:save']" type="code">
-        <Button size="small" type="link" @click="handleOpenCmsAuth(row.id)">
-          CMS 权限
-        </Button>
-      </AccessControl>
-
-      <AccessControl :codes="['sys:tenant:user:save']">
-        <Button size="small" type="link" @click="handleOpenTenants(row.id)">
-          租户
-        </Button>
-      </AccessControl>
-
-      <AccessControl :codes="['sys:user:save']">
-        <Popconfirm
-          cancel-text="否"
-          ok-text="是"
-          title="确定要重置为默认密码吗？"
-          @confirm="handleResetPassword(row.id)">
-          <Button size="small" type="link">
-            <template #icon> <LucideRotateCcw /> </template>
-            重置密码
-          </Button>
-        </Popconfirm>
-      </AccessControl>
-
       <ButtonEdit
         :auth-codes="['sys:user:save']"
         size="small"
@@ -187,6 +225,16 @@ const handleResetPassword = (id: string) => {
         size="small"
         type="link"
         @success="handleSearch" />
+
+      <Dropdown
+        v-if="getMoreMenuItems().length > 0"
+        :menu="{ items: getMoreMenuItems() }"
+        @menu-click="(info) => handleMoreMenuClick(info.key, row)">
+        <Button size="small" type="link" @click.prevent>
+          更多
+          <LucideChevronDown />
+        </Button>
+      </Dropdown>
     </template>
   </Grid>
   <!--  编辑  -->

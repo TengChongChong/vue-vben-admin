@@ -17,9 +17,14 @@ import {
   message,
   Row,
   Select,
-  SelectOption,
   Switch,
 } from 'antdv-next';
+
+// antdv-next 的 Select 不再支持通过子元素声明选项，必须使用 options
+const transitionOptions = TransitionPresetsKeys.map((preset) => ({
+  label: preset,
+  value: preset,
+}));
 
 const props = reactive<CountToProps & { transition: TransitionPresets }>({
   decimal: '.',
@@ -56,7 +61,11 @@ function changeNumber() {
 }
 
 function openDocumentation() {
-  window.open('https://vueuse.org/core/useTransition/', '_blank');
+  window.open(
+    'https://vueuse.org/core/useTransition/',
+    '_blank',
+    'noopener,noreferrer',
+  );
 }
 
 function onStarted() {
@@ -148,14 +157,9 @@ function onFinished() {
           </Col>
           <Col :span="8">
             <FormItem label="动画" name="transition">
-              <Select v-model:value="props.transition">
-                <SelectOption
-                  v-for="preset in TransitionPresetsKeys"
-                  :key="preset"
-                  :value="preset">
-                  {{ preset }}
-                </SelectOption>
-              </Select>
+              <Select
+                v-model:value="props.transition"
+                :options="transitionOptions" />
             </FormItem>
           </Col>
           <Col :span="8">

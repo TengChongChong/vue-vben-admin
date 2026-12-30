@@ -77,9 +77,15 @@ function convertValue() {
 
 watch(() => props.value, convertValue);
 
-function handleChange() {
-  emit('change', unref(currentValue));
-  emit('update:value', unref(currentValue));
+/**
+ * antdv-next 的 Tree 会先 emit('select') 再 emit('update:selectedKeys')，
+ * 因此此处不能读取 currentValue（此时还是旧值），必须使用事件参数。
+ */
+function handleChange(keys: Array<number> | Array<string>) {
+  const relValue = keys ?? [];
+  currentValue.value = relValue;
+  emit('change', relValue);
+  emit('update:value', relValue);
 }
 
 function treeExpand(keys) {

@@ -24,7 +24,7 @@ import { buildTenantGridId } from '#/utils/tenant-grid-id';
 import { initColumns } from './data';
 import InputDrawer from './input.vue';
 
-const { hasAccessByRoles } = useAccess();
+const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 
 function handleSearch() {
   gridApi.query();
@@ -120,7 +120,9 @@ function handleReloadCache() {
             :grid-api="gridApi"
             @success="handleSearch" />
 
-          <Button @click="handleReloadCache">
+          <Button
+            v-if="hasAccessByCodes(['sys:role:save'])"
+            @click="handleReloadCache">
             <template #icon> <LucideRefreshCw /> </template>
             刷新缓存
           </Button>

@@ -93,7 +93,7 @@ defineExpose({ toggle });
                   :alt="item.nickname"
                   :dot="!item.isRead"
                   :size="36"
-                  :src="item.avatar"
+                  v-bind="item.avatar ? { src: item.avatar } : {}"
                   dot-class="bg-red-500" />
                 <div class="flex flex-col gap-1 leading-none">
                   <p class="font-semibold">{{ item.title }}</p>

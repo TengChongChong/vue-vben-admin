@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { SelectValue } from 'antdv-next';
 
+import type { SysUserVO } from '#/api';
 import type { UserSelectProps } from '#/components/user/src/type';
 
 import { computed, onMounted, ref, unref, watch } from 'vue';
 
 import { cn } from '@vben/utils';
 
-import { Select, SelectOption, Spin } from 'antdv-next';
+import { Select, Spin } from 'antdv-next';
 
 import {
   convertArrayValue,
@@ -41,6 +42,22 @@ const {
   resolveLabels,
   searchKeyword,
 } = useUserSelect(filterOptions);
+
+// antdv-next 的 Select 不再支持通过子元素声明选项，必须使用 options
+const selectOptions = computed(() =>
+  options.value
+    .filter((item) => item.id)
+    .map((item) => ({
+      label: formatUserLabel(item),
+      user: item,
+      value: item.id as string,
+    })),
+);
+
+// optionRender 回调返回的是原始选项对象，额外字段通过 user 透传
+function resolveOptionUser(option: any): SysUserVO | undefined {
+  return option?.user;
+}
 
 const currentValue = ref<SelectValue>();
 
@@ -100,6 +117,7 @@ function handleChange() {
     :loading="loading"
     :mode="props.mode"
     :not-found-content="loading ? undefined : '输入关键字进一步筛选'"
+    :options="selectOptions"
     option-filter-prop="label"
     show-search
     v-bind="$attrs"
@@ -108,13 +126,12 @@ function handleChange() {
     @change="handleChange"
     @open-change="handleDropdownVisibleChange"
     @search="handleSearch">
-    <SelectOption
-      v-for="item in options"
-      :key="item.id"
-      :label="formatUserLabel(item)"
-      :value="item.id">
-      <UserOptionItem :keyword="searchKeyword" :user="item" />
-    </SelectOption>
+    <template #optionRender="{ option }">
+      <UserOptionItem
+        v-if="resolveOptionUser(option)"
+        :keyword="searchKeyword"
+        :user="resolveOptionUser(option)!" />
+    </template>
 
     <template v-if="loading" #notFoundContent>
       <Spin class="mr-2" size="small" /> loading...

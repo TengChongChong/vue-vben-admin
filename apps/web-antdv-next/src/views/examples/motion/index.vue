@@ -14,10 +14,14 @@ import {
   InputNumber,
   Row,
   Select,
-  SelectOption,
 } from 'antdv-next';
 // 本例子用不到visible类型的动画。带有VisibleOnce和Visible的类型会在组件进入视口被显示时执行动画，
 const presets = MotionPresets.filter((v) => !v.includes('Visible'));
+// antdv-next 的 Select 不再支持通过子元素声明选项，必须使用 options
+const presetOptions = presets.map((preset) => ({
+  label: preset,
+  value: preset,
+}));
 const showCard1 = refAutoReset(true, 100);
 const showCard2 = refAutoReset(true, 100);
 const showCard3 = refAutoReset(true, 100);
@@ -56,7 +60,7 @@ watchDebounced(
 );
 
 function openDocPage() {
-  window.open('https://motion.vueuse.org/', '_blank');
+  window.open('https://motion.vueuse.org/', '_blank', 'noopener,noreferrer');
 }
 </script>
 <template>
@@ -114,14 +118,9 @@ function openDocPage() {
           <Row>
             <Col :span="8">
               <FormItem prop="preset" label="动画效果">
-                <Select v-model:value="motionProps.preset">
-                  <SelectOption
-                    :value="preset"
-                    v-for="preset in presets"
-                    :key="preset">
-                    {{ preset }}
-                  </SelectOption>
-                </Select>
+                <Select
+                  v-model:value="motionProps.preset"
+                  :options="presetOptions" />
               </FormItem>
             </Col>
             <Col :span="8">
@@ -167,14 +166,9 @@ function openDocPage() {
           <Row>
             <Col :span="8">
               <FormItem prop="preset" label="动画效果">
-                <Select v-model:value="motionGroupProps.preset">
-                  <SelectOption
-                    :value="preset"
-                    v-for="preset in presets"
-                    :key="preset">
-                    {{ preset }}
-                  </SelectOption>
-                </Select>
+                <Select
+                  v-model:value="motionGroupProps.preset"
+                  :options="presetOptions" />
               </FormItem>
             </Col>
             <Col :span="8">

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ref, unref, watch } from 'vue';
-
 import { Menu, MenuItem } from 'antdv-next';
 
 import {
@@ -10,25 +8,21 @@ import {
   LucideUserRound,
 } from '#/components/icons';
 
-const prop = defineProps({
-  selectedKeys: {
-    type: String,
-    default: () => {
-      return 'profile-overview';
-    },
+const props = withDefaults(
+  defineProps<{
+    selectedKeys?: string;
+  }>(),
+  {
+    selectedKeys: 'profile-overview',
   },
-});
-
-const emit = defineEmits(['update:selectedKeys']);
-const selectedKeys = ref([prop.selectedKeys]);
-
-watch(
-  () => prop.selectedKeys,
-  () => (selectedKeys.value = [prop.selectedKeys]),
 );
 
-function handleSelect() {
-  emit('update:selectedKeys', unref(selectedKeys)[0]);
+const emit = defineEmits<{
+  'update:selectedKeys': [key: string];
+}>();
+
+function handleSelect(info: { key: number | string }) {
+  emit('update:selectedKeys', String(info.key));
 }
 </script>
 
@@ -36,7 +30,7 @@ function handleSelect() {
   <!-- 导航 -->
   <div class="personal-nav-wrapper">
     <Menu
-      v-model:selected-keys="selectedKeys"
+      :selected-keys="[props.selectedKeys]"
       class="personal-nav"
       mode="inline"
       @select="handleSelect">

@@ -134,8 +134,13 @@ function convertValue() {
 
 watch(() => props.value, convertValue);
 
-function handleChange() {
-  const relValue = unref(currentValue) ?? (props.multiple ? [] : '');
+/**
+ * antdv-next 的 TreeSelect 会先 emit('change') 再 emit('update:value')，
+ * 因此此处不能读取 currentValue（此时还是旧值），必须使用事件参数。
+ */
+function handleChange(value: Array<string> | string | undefined) {
+  const relValue = props.multiple ? (value ?? []) : value;
+  currentValue.value = relValue;
   emit('change', relValue);
   emit('update:value', relValue);
 }

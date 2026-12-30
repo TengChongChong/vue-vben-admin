@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { DictCheckboxProps } from '../../props';
 
-import { computed, onMounted, ref, unref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import { CheckboxGroup } from 'antdv-next';
 
@@ -42,9 +42,15 @@ onMounted(() => {
 
 watch(() => props.value, convertValue);
 
-function handleChange() {
-  emit('change', unref(currentValue));
-  emit('update:value', unref(currentValue));
+/**
+ * antdv-next 的 CheckboxGroup 会先 emit('change') 再触发 onUpdate:value，
+ * 因此此处不能读取 currentValue（此时还是旧值），必须使用事件参数。
+ */
+function handleChange(value: string[]) {
+  const relValue = value ?? [];
+  currentValue.value = relValue;
+  emit('change', relValue);
+  emit('update:value', relValue);
 }
 </script>
 <template>

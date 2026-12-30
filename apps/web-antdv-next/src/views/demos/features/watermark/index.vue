@@ -53,6 +53,7 @@ async function createWaterMark() {
         <a
           class="text-primary"
           href="https://zhensherlock.github.io/watermark-js-plus/"
+          rel="noopener noreferrer"
           target="_blank">
           watermark-js-plus
         </a>

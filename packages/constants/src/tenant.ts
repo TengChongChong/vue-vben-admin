@@ -1,6 +1,9 @@
 /** 租户请求头，与后端 TenantConst.TENANT_HEADER 一致 */
 export const TENANT_HEADER = 'X-Tenant-Id';
 
+/** 多租户开关的系统参数 key，与后端 SysConfigConst.ENABLE_MULTI_TENANT 一致 */
+export const ENABLE_MULTI_TENANT_KEY = 'enableMultiTenant';
+
 /** 账号未分配租户，与后端 BusinessException.TENANT_NOT_ASSIGNED 一致 */
 export const TENANT_NOT_ASSIGNED_ERROR_CODE = '05005';
 

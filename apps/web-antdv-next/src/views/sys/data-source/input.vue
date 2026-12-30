@@ -66,9 +66,9 @@ const [BaseForm, baseFormApi] = useVbenForm({
       },
       rules: z
         .string()
-        .min(1, { message: '请输入密码' })
-        .max(128, { message: '密码最多输入128个字符' }),
-      description: '数据库密码',
+        .max(128, { message: '密码最多输入128个字符' })
+        .optional(),
+      description: '数据库密码，编辑时留空表示不修改密码',
     },
     {
       fieldName: 'status',

@@ -5,6 +5,7 @@ import { ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal, z } from '@vben/common-ui';
+import { ENABLE_MULTI_TENANT_KEY } from '@vben/constants';
 
 import { message, Space } from 'antdv-next';
 
@@ -12,12 +13,15 @@ import { useVbenForm } from '#/adapter/form';
 import { saveSysConfigApi } from '#/api';
 import { ButtonClose, ButtonSave } from '#/components/button';
 import { RoleEnum } from '#/enums/roleEnum';
+import { useAuthStore } from '#/store';
 
 const emit = defineEmits(['success']);
 
 const saveBtnLoading = ref(false);
 
 const { hasAccessByRoles } = useAccess();
+
+const authStore = useAuthStore();
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
@@ -155,8 +159,13 @@ async function handleSubmit(callback: (res: SysConfig) => any) {
       return;
     }
     modalApi.lock();
-    const res = await saveSysConfigApi(await baseFormApi.getValues());
+    const values = await baseFormApi.getValues();
+    const res = await saveSysConfigApi(values);
     message.success('保存成功');
+    // 多租户开关变更后同步会话中的租户状态，避免顶部租户切换器仍按旧状态展示
+    if (values.sysKey === ENABLE_MULTI_TENANT_KEY) {
+      await authStore.fetchUserInfo().catch(() => undefined);
+    }
     emit('success');
     await callback(res);
     modalApi.unlock();

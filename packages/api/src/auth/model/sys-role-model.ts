@@ -19,4 +19,6 @@ export interface SysRoleVO extends SysRole {
   dataPermissionDeptIds: string[];
   // 菜单ids
   menuIds: string[];
+  // 快捷导航ids
+  navigationIds: string[];
 }

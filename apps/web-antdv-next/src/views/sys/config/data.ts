@@ -30,6 +30,13 @@ export const initColumns = (): VxeGridPropTypes.Columns => {
       field: 'value',
       sortable: true,
       minWidth: 240,
+      formatter: ({ cellValue, row }) => {
+        const value = String(cellValue ?? '');
+        if (row?.type !== 'number') {
+          return value;
+        }
+        return value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+      },
     },
     {
       title: '类型',

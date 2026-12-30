@@ -12,7 +12,9 @@ const BASE_URL = '/auth/sys/quick/navigation';
  *
  * @param params 查询条件
  */
-export function selectSysQuickNavigationApi(params: SysQuickNavigationVO) {
+export function selectSysQuickNavigationApi(
+  params?: Partial<SysQuickNavigationVO>,
+) {
   return getRequestClient().get<SysQuickNavigationVO[]>(BASE_URL, {
     params,
   });

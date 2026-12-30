@@ -13,13 +13,18 @@ import { computed } from 'vue';
 
 import { Avatar, AvatarFallback, AvatarImage } from '../../ui';
 
-interface Props extends AvatarFallbackProps, AvatarImageProps, AvatarRootProps {
+interface Props
+  extends
+    Omit<AvatarFallbackProps, 'src'>,
+    Omit<AvatarImageProps, 'src'>,
+    Omit<AvatarRootProps, 'src'> {
   alt?: string;
   class?: ClassType;
   dot?: boolean;
   dotClass?: ClassType;
   fit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';
   size?: number;
+  src?: string;
 }
 
 defineOptions({
@@ -60,17 +65,15 @@ const rootStyle = computed(() => {
   <div
     :class="props.class"
     :style="rootStyle"
-    class="relative flex shrink-0 items-center"
-  >
+    class="relative flex shrink-0 items-center">
     <Avatar :class="props.class" class="size-full">
-      <AvatarImage :alt="alt" :src="src" :style="imageStyle" />
+      <AvatarImage v-if="src" :alt="alt" :src="src" :style="imageStyle" />
       <AvatarFallback>{{ text }}</AvatarFallback>
     </Avatar>
     <span
       v-if="dot"
       :class="dotClass"
-      class="border-background absolute right-0 bottom-0 size-3 rounded-full border-2"
-    >
+      class="border-background absolute right-0 bottom-0 size-3 rounded-full border-2">
     </span>
   </div>
 </template>

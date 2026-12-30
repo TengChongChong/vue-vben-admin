@@ -173,10 +173,18 @@ export const useDictStore = defineStore('sys-dict', {
       }
       this.isLoading = true;
       // 初始化字典数据
-      selectAllSysDictApi().then((data) => {
-        this.setDict(data);
-        callback();
-      });
+      selectAllSysDictApi()
+        .then((data) => {
+          this.setDict(data);
+          callback();
+        })
+        .catch((error) => {
+          console.error('字典数据加载失败', error);
+        })
+        .finally(() => {
+          // 请求失败时也需要复位加载状态，避免后续初始化一直被跳过
+          this.isLoading = false;
+        });
     },
   },
 });

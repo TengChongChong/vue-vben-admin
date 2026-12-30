@@ -1,6 +1,6 @@
 interface NotificationItem {
   id: number | string;
-  avatar: string;
+  avatar?: string;
   date: string;
   isRead?: boolean;
   message: string;
