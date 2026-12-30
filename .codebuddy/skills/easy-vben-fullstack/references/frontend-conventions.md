@@ -7,7 +7,7 @@
 ## 1. 目录结构
 
 ```
-apps/web-antd/src/
+apps/web-antdv-next/src/
 ├── api/                    # API 请求（request.ts + 重导出）
 ├── components/             # 全局业务组件
 │   ├── button/             # 统一按钮（ButtonAdd/ButtonEdit/ButtonRemove）
@@ -40,7 +40,7 @@ apps/web-antd/src/
 
 ### 2.1 请求客户端配置
 
-文件：`apps/web-antd/src/api/request.ts`
+文件：`apps/web-antdv-next/src/api/request.ts`
 
 ```typescript
 import { RequestClient } from '@vben/request';

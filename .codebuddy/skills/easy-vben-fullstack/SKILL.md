@@ -90,11 +90,11 @@ description: |
 
 | 文件 | 路径模板 | 关键规范 |
 |------|----------|---------|
-| API 函数 | `apps/web-antd/src/.../{{entity-name}}.ts` | `select/get/add/save/remove + {{EntityName}} + Api` |
-| 列表页 | `apps/web-antd/src/views/{{module}}/{{entity-name}}/list.vue` | `useVbenVxeGrid` + `useVbenDrawer` |
-| 数据配置 | `apps/web-antd/src/views/{{module}}/{{entity-name}}/data.ts` | `initColumns()` 列定义 |
-| 表单弹窗 | `apps/web-antd/src/views/{{module}}/{{entity-name}}/{{entity-name}}-modal.vue` | `useVbenForm` + `Modal` |
-| 路由 | `apps/web-antd/src/router/routes/modules/{{entity-name}}.ts` | 自动注册, `$t()` 国际化 |
+| API 函数 | `apps/web-antdv-next/src/.../{{entity-name}}.ts` | `select/get/add/save/remove + {{EntityName}} + Api` |
+| 列表页 | `apps/web-antdv-next/src/views/{{module}}/{{entity-name}}/list.vue` | `useVbenVxeGrid` + `useVbenDrawer` |
+| 数据配置 | `apps/web-antdv-next/src/views/{{module}}/{{entity-name}}/data.ts` | `initColumns()` 列定义 |
+| 表单弹窗 | `apps/web-antdv-next/src/views/{{module}}/{{entity-name}}/{{entity-name}}-modal.vue` | `useVbenForm` + `Modal` |
+| 路由 | `apps/web-antdv-next/src/router/routes/modules/{{entity-name}}.ts` | 自动注册, `$t()` 国际化 |
 | 国际化 | `locales/langs/zh-CN/page.json` & `en-US/page.json` | `page.{{entity-name}}.*` |
 
 **前端文件必须放在 `components/` 子目录还是模块根目录**：

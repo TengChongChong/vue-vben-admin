@@ -28,27 +28,26 @@ cd vue-vben-admin
 # 2. 安装依赖
 pnpm install
 
-# 3. 启动开发服务器（以 web-antd 为例）
-pnpm --filter @vben/web-antd dev
+# 3. 启动开发服务器
+pnpm --filter @vben/web-antdv-next dev
 
-# 或使用 turbo 启动
-pnpm dev:antd
+# 或使用根脚本
+pnpm dev:antdv-next
 ```
 
 ### 1.3 常用命令
 
 ```bash
 # 启动指定应用
-pnpm dev:antd      # Ant Design Vue
-pnpm dev:tdesign   # TDesign
+pnpm dev:antdv-next   # Ant Design Vue Next
 
 # 构建
-pnpm build:antd     # 生产构建
+pnpm build:web-antdv-next  # 生产构建
 pnpm build:analyze  # 构建分析
 
 # 类型检查
-pnpm typecheck      # 全量类型检查
-pnpm --filter @vben/web-antd typecheck  # 单包类型检查
+pnpm check:type      # 全量类型检查
+pnpm --filter @vben/web-antdv-next typecheck  # 单包类型检查
 
 # 代码检查
 pnpm lint           # ESLint + Stylelint
@@ -236,7 +235,7 @@ describe('formatDate', () => {
       "request": "launch",
       "name": "Debug Vben Admin",
       "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/apps/web-antd",
+      "webRoot": "${workspaceFolder}/apps/web-antdv-next",
       "sourceMapPathOverrides": {
         "webpack:///./src/*": "${webRoot}/src/*"
       }

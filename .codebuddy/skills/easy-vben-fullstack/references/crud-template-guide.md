@@ -82,7 +82,7 @@
 
 ### 3.1 API 函数（api.ts）
 
-文件路径：`apps/web-antd/src/api/modules/{{entity-name}}.ts`
+文件路径：`apps/web-antdv-next/src/api/modules/{{entity-name}}.ts`
 
 - 定义实体 TypeScript 类型接口
 - 5 个 API 函数：select/get/add/save/remove
@@ -90,7 +90,7 @@
 
 ### 3.2 列表页（list.vue）
 
-文件路径：`apps/web-antd/src/views/{{module-path}}/{{entity-name}}/list.vue`
+文件路径：`apps/web-antdv-next/src/views/{{module-path}}/{{entity-name}}/list.vue`
 
 - 使用 `useVbenVxeGrid` + `useVbenDrawer`
 - 包含搜索表单 + 表格 + 工具栏 + 操作列
@@ -98,7 +98,7 @@
 
 ### 3.3 表格数据配置（data.ts）
 
-文件路径：`apps/web-antd/src/views/{{module-path}}/{{entity-name}}/data.ts`
+文件路径：`apps/web-antdv-next/src/views/{{module-path}}/{{entity-name}}/data.ts`
 
 - 导出 `initColumns()` 函数
 - 包含 checkbox + seq + 业务列 + action 列
@@ -106,7 +106,7 @@
 
 ### 3.4 表单弹窗（modal-form.vue）
 
-文件路径：`apps/web-antd/src/views/{{module-path}}/{{entity-name}}/{{entity-name}}-modal.vue`
+文件路径：`apps/web-antdv-next/src/views/{{module-path}}/{{entity-name}}/{{entity-name}}-modal.vue`
 
 - 使用 `useVbenForm` + `Modal`
 - Schema 根据实体字段定义
@@ -115,7 +115,7 @@
 
 ### 3.5 路由
 
-文件路径：`apps/web-antd/src/router/routes/modules/{{entity-name}}.ts`
+文件路径：`apps/web-antdv-next/src/router/routes/modules/{{entity-name}}.ts`
 
 - 放在 `modules/` 下自动注册
 - 使用 `$t()` 国际化函数

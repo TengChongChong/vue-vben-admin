@@ -85,9 +85,7 @@ apps (应用)
 
 | 应用 | UI 框架 | 用途 |
 |------|------|------|
-| `web-antd` | Ant Design Vue | 主开发应用 |
-| `web-antdv-next` | Ant Design Vue Next | 试验性版本 |
-| `web-tdesign` | TDesign Vue Next | TDesign 生态 |
+| `web-antdv-next` | Ant Design Vue Next | 唯一保留的主开发应用 |
 
 ---
 
@@ -128,7 +126,7 @@ internal/
 通过 **适配器模式** 实现同一套核心逻辑适配多个 UI 框架：
 
 ```
-界面层 (apps)     →  UI 框架绑定 (antd / antdv-next / tdesign)
+界面层 (apps)     →  UI 框架绑定 (antdv-next)
                       ↓
 功能层 (packages)  →  业务逻辑（不依赖具体 UI 框架）
                       ↓
